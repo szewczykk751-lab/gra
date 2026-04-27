@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Gra</title>
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: Arial;
+  text-align: center;
+}
+#score, #time {
+  position: fixed;
+  top: 10px;
+  font-size: 20px;
+}
+#score { left: 10px; }
+#time { right: 10px; }
+.square {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  background: red;
+}
+</style>
+</head>
+<body>
+
+<div id="score">Punkty: 0</div>
+<div id="time">Czas: 20</div>
+
+<script>
+let score = 0;
+let time = 20;
+
+function spawnSquare() {
+  const sq = document.createElement("div");
+  sq.className = "square";
+  sq.style.left = Math.random() * (window.innerWidth - 60) + "px";
+  sq.style.top = Math.random() * (window.innerHeight - 60) + "px";
+
+  sq.onclick = () => {
+    score++;
+    document.getElementById("score").innerText = "Punkty: " + score;
+    sq.remove();
+  };
+
+  document.body.appendChild(sq);
+
+  setTimeout(() => sq.remove(), 1200);
+}
+
+let game = setInterval(spawnSquare, 600);
+
+let timer = setInterval(() => {
+  time--;
+  document.getElementById("time").innerText = "Czas: " + time;
+
+  if (time <= 0) {
+    clearInterval(timer);
+    clearInterval(game);
+    alert("Koniec gry! Twój wynik: " + score);
+  }
+}, 1000);
+</script>
+
+</body>
+</html>
