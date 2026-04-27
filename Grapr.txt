@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Gra PRO</title>
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: Arial;
+  text-align: center;
+  background: #111;
+  color: white;
+}
+#ui {
+  position: fixed;
+  top: 10px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 20px;
+}
+.square {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  background: red;
+  border-radius: 10px;
+  transition: transform 0.1s;
+}
+.square:hover { transform: scale(1.1); }
+#menu {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+button {
+  padding: 10px 20px;
+  font-size: 18px;
+  cursor: pointer;
+  border-radius: 10px;
+  border: none;
+}
+</style>
+</head>
+<body>
+
+<div id="menu">
+  <h1>Mini Gra</h1>
+  <button onclick="startGame()">Start</button>
+</div>
+
+<div id="ui" style="display:none;">
+  <div id="score">Punkty: 0</div>
+  <div id="time">Czas: 20</div>
+</div>
+
+<script>
+let score = 0;
+let time = 20;
+let gameInterval;
+let timerInterval;
+let speed = 600;
+
+function spawnSquare() {
+  const sq = document.createElement("div");
+  sq.className = "square";
+  sq.style.left = Math.random() * (window.innerWidth - 60) + "px";
+  sq.style.top = Math.random() * (window.innerHeight - 60) + "px";
+
+  sq.onclick = () => {
+    score++;
+    document.getElementById("score").innerText = "Punkty: " + score;
+    sq.remove();
+
+    // zwiększ trudność
+    if (speed > 250) {
+      speed -= 20;
+      clearInterval(gameInterval);
+      gameInterval = setInterval(spawnSquare, speed);
+    }
+  };
+
+  document.body.appendChild(sq);
+  setTimeout(() => sq.remove(), 1200);
+}
+
+function startGame() {
+  document.getElementById("menu").style.display = "none";
+  document.getElementById("ui").style.display = "flex";
+
+  score = 0;
+  time = 20;
+  speed = 600;
+
+  gameInterval = setInterval(spawnSquare, speed);
+
+  timerInterval = setInterval(() => {
+    time--;
+    document.getElementById("time").innerText = "Czas: " + time;
+
+    if (time <= 0) {
+      clearInterval(timerInterval);
+      clearInterval(gameInterval);
+
+      let best = localStorage.getItem("best") || 0;
+      if (score > best) {
+        localStorage.setItem("best", score);
+        best = score;
+      }
+
+      alert("Koniec gry! Wynik: " + score + " | Rekord: " + best);
+      location.reload();
+    }
+  }, 1000);
+}
+</script>
+
+</body>
+</html>
